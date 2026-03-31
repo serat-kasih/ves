@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For abang from adek ❤️⚓</title>
+    <style>
+        :root {
+            --navy: #134e6f;
+            --gold: #ffc107;
+            --coral: #ff5e62;
+            --sand: #f4e4bc;
+            --ocean: #2096ff;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--navy);
+            color: var(--white);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background: linear-gradient(180deg, #134e6f 0%, #0a2e42 100%);
+            min-height: 100vh;
+            padding: 15px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        /* HEADER */
+        .header {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px dashed var(--gold);
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        h1 { margin: 0; font-size: 1.2rem; color: var(--gold); }
+        .quote-box { font-style: italic; font-size: 0.85rem; margin-top: 10px; color: var(--sand); }
+
+        /* NAVIGASI UTAMA */
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .nav-btn {
+            background: var(--ocean);
+            border: none;
+            color: white;
+            padding: 10px 5px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 0.7rem;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #1565c0;
+        }
+        .nav-btn:active { transform: translateY(4px); box-shadow: none; }
+        .nav-btn.special { background: var(--coral); box-shadow: 0 4px 0 #c62828; }
+
+        /* SCREEN LOGIC */
+        .screen { display: none; animation: fadeIn 0.4s; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* GAME UNIVERSAL STYLES */
+        canvas { 
+            background: var(--white); 
+            border-radius: 15px; 
+            border: 5px solid var(--gold); 
+            max-width: 100%; 
+            touch-action: none;
+        }
+        .instruction { font-size: 0.75rem; color: var(--sand); margin: 10px 0; line-height: 1.4; }
+        .win-msg { color: var(--gold); font-weight: bold; margin: 10px 0; display: none; }
+
+        /* MEMORY & XOXO STYLES */
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; max-width: 250px; margin: auto; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+        .cell { background: var(--white); height: 70px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--navy); cursor: pointer; }
+
+        /* PESAN BOTOL */
+        textarea { width: 100%; height: 80px; border-radius: 10px; padding: 10px; border: none; margin-bottom: 10px; }
+        .msg-history { text-align: left; background: rgba(0,0,0,0.2); padding: 10px; border-radius: 10px; max-height: 150px; overflow-y: auto; font-size: 0.8rem; }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>🏴‍☠️ Captain Vester's Deck</h1>
+        <div id="dynamicQuote" class="quote-box">"Semangat kerjanya ya abang, lala sayang abang ❤️"</div>
+    </div>
+
+    <div class="nav-grid">
+        <button class="nav-btn" onclick="openScreen('billiard')">🎱 Biliar</button>
+        <button class="nav-btn" onclick="openScreen('memory')">🧩 Memory</button>
+        <button class="nav-btn" onclick="openScreen('xoxo')">❌ XOXO</button>
+        <button class="nav-btn" onclick="openScreen('mancing')">🎣 Mancing</button>
+        <button class="nav-btn" onclick="openScreen('balap')">🏎️ Balap</button>
+        <button class="nav-btn special" onclick="sendHug()">🫂 Hug!</button>
+        <button class="nav-btn" onclick="openScreen('bottle')" style="grid-column: span 3;">🍾 Pesan dalam Botol</button>
+    </div>
+
+    <div id="billiard" class="screen">
+        <h3>Pocket Billiard 🎱</h3>
+        <p class="instruction">Tarik bola putih ke arah berlawanan untuk menembak!</p>
+        <div id="bScore" style="color:var(--gold); font-weight:bold; margin-bottom:5px;">Skor: 0</div>
+        <div id="billiardWin" class="win-msg">KEREN BANGET VESTER! ❤️</div>
+        <canvas id="billiardCanvas" width="300" height="160"></canvas>
+        <button class="nav-btn" onclick="initBilliard()" style="margin-top:10px;">Reset Meja</button>
+    </div>
+
+    <div id="memory" class="screen">
+        <h3>Pirate Treasure Match 🧩</h3>
+        <p class="instruction">Cari pasangan simbol yang sama di balik kotak harta karun!</p>
+        <div id="memoryWin" class="win-msg">PINTAR BANGET ABANG LALA! 🏆</div>
+        <div class="grid-4" id="memoryGrid"></div>
+    </div>
+
+    <div id="xoxo" class="screen">
+        <h3>Tic Tac Toe  ❌⭕</h3>
+        <p class="instruction">Mainkan bergantian X dan O. Siapa yang dapet 3 sejajar menang!</p>
+        <div class="grid-3" id="xoxoGrid"></div>
+        <button class="nav-btn" onclick="initXOXO()" style="margin-top:10px;">Main Lagi</button>
+    </div>
+
+    <div id="mancing" class="screen">
+        <h3>Mancing emosi haha 🎣</h3>
+        <p class="instruction">Klik tombol 'Tarik!' saat ikan (lingkaran kuning) lewat tepat di depan kail.</p>
+        <div id="mancingScore" style="color:var(--gold); font-weight:bold;">Ikan Didapat: 0</div>
+        <canvas id="mancingCanvas" width="300" height="150"></canvas>
+        <button class="nav-btn" onclick="catchFish()" style="margin-top:10px; width:100px;">TARIK!</button>
+    </div>
+
+    <div id="balap" class="screen">
+        <h3>Boat Racing 🚤</h3>
+        <p class="instruction">Klik Kiri/Kanan di layar untuk menghindari rintangan batu!</p>
+        <div id="balapScore" style="color:var(--gold);">Score: 0</div>
+        <canvas id="balapCanvas" width="250" height="300"></canvas>
+    </div>
+
+    <div id="bottle" class="screen">
+        <h3>Ada yang mau diceritain ngga abang? apa aja biar lega hehe🍾</h3>
+        <textarea id="msgInput" placeholder="Tulis keluh kesah abang di tengah laut...bisa happy,sedih,marah,kesal,biasa aja,cape? "></textarea>
+        <button class="nav-btn" onclick="saveBottle()" style="width:100%;">Kirim ke Samudra -lala gabisa baca kok-🌊</button>
+        <div class="msg-history" id="msgHistory"></div>
+    </div>
+
+</div>
+
+<script>
+    // --- QUOTES RANDOM ---
+    const quotes = [
+        "Hati-hati ya abang kerjanya, semangat love!.",
+        "Jangan lupa istirahat ganteng! makasi ya uda kerja keras!",
+        "Lala kangen abang:)",
+        "Makan yang banyak ya, jangan sampai sakit di kapal!",
+		"lala sayang abang, abang tahu kan hehe",
+        "abang happy ngga hari ini? cape ya sayang❤️ semangat terus ganteng"
+    ];
+    setInterval(() => {
+        document.getElementById('dynamicQuote').innerText = `"${quotes[Math.floor(Math.random()*quotes.length)]}"`;
+    }, 5000);
+
+    // --- NAVIGATION ---
+    function openScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if(id === 'billiard') initBilliard();
+        if(id === 'memory') initMemory();
+        if(id === 'xoxo') initXOXO();
+        if(id === 'mancing') initMancing();
+        if(id === 'balap') initBalap();
+        if(id === 'bottle') loadBottle();
+    }
+
+    // --- HUG FEATURE ---
+    function sendHug() {
+        alert("🫂 Lala kirim pelukan hangat virtual buat abang! Semangat gantengku!");
+        if(navigator.vibrate) navigator.vibrate([100, 50, 100]);
+    }
+
+    // --- 1. BILLIARD LOGIC (FIXED COLOR BALLS MOVEMENT) ---
+    const bCanvas = document.getElementById('billiardCanvas');
+    const bCtx = bCanvas.getContext('2d');
+    let bBalls = [];
+    let billiardScore = 0;
+
+    function initBilliard() {
+        document.getElementById('billiardWin').style.display = 'none';
+        billiardScore = 0;
+        document.getElementById('bScore').innerText = "Skor: 0";
+        bBalls = [
+            { x: 60, y: 80, r: 8, c: 'white', vx: 0, vy: 0 },
+            { x: 200, y: 80, r: 8, c: 'gold', vx: 0, vy: 0 },
+            { x: 220, y: 65, r: 8, c: 'red', vx: 0, vy: 0 },
+            { x: 220, y: 95, r: 8, c: 'coral', vx: 0, vy: 0 },
+            { x: 240, y: 80, r: 8, c: 'black', vx: 0, vy: 0 }
+        ];
+        animateBilliard();
+    }
+
+    function animateBilliard() {
+        if (!document.getElementById('billiard').classList.contains('active')) return;
+        
+        bCtx.fillStyle = '#065f46'; bCtx.fillRect(0,0,300,160);
+        
+        // Draw Pockets
+        bCtx.fillStyle = 'black';
+        [[0,0],[300,0],[0,160],[300,160], [150,0], [150,160]].forEach(p => { 
+            bCtx.beginPath(); bCtx.arc(p[0],p[1],14,0,Math.PI*2); bCtx.fill(); 
+        });
+        
+        bBalls.forEach((b, i) => {
+            // Move balls
+            b.x += b.vx; b.y += b.vy;
+            b.vx *= 0.985; b.vy *= 0.985; // Friction
+
+            // Wall Collision
+            if(b.x < b.r || b.x > 300-b.r) b.vx *= -0.8;
+            if(b.y < b.r || b.y > 160-b.r) b.vy *= -0.8;
+
+            // Pocket Collision
+            if((b.x < 15 || b.x > 285 || (b.x > 140 && b.x < 160)) && (b.y < 15 || b.y > 145)) {
+                if(i === 0) { // Cue ball reset
+                    b.x = 60; b.y = 80; b.vx = 0; b.vy = 0;
+                } else { // Color ball pocketed
+                    b.x = -500; b.vx = 0; b.vy = 0;
+                    billiardScore += 10;
+                    document.getElementById('bScore').innerText = "Skor: " + billiardScore;
+                    if(billiardScore >= 40) document.getElementById('billiardWin').style.display = 'block';
+                }
+            }
+
+            // Ball to Ball Collision
+            for(let j = i + 1; j < bBalls.length; j++) {
+                let b2 = bBalls[j];
+                let dx = b2.x - b.x;
+                let dy = b2.y - b.y;
+                let dist = Math.sqrt(dx*dx + dy*dy);
+                if(dist < b.r + b2.r) {
+                    // Simple elastic collision
+                    let angle = Math.atan2(dy, dx);
+                    let sin = Math.sin(angle);
+                    let cos = Math.cos(angle);
+                    
+                    // Temp velocities
+                    let vx1 = b.vx * cos + b.vy * sin;
+                    let vy1 = b.vy * cos - b.vx * sin;
+                    let vx2 = b2.vx * cos + b2.vy * sin;
+                    let vy2 = b2.vy * cos - b2.vx * sin;
+
+                    b.vx = vx2 * cos - vy1 * sin;
+                    b.vy = vy1 * cos + vx2 * sin;
+                    b2.vx = vx1 * cos - vy2 * sin;
+                    b2.vy = vy2 * cos + vx1 * sin;
+                    
+                    // Prevent overlapping
+                    let overlap = (b.r + b2.r - dist) / 2;
+                    b.x -= overlap * cos; b.y -= overlap * sin;
+                    b2.x += overlap * cos; b2.y += overlap * sin;
+                }
+            }
+
+            // Draw
+            bCtx.beginPath(); bCtx.arc(b.x, b.y, b.r, 0, Math.PI*2);
+            bCtx.fillStyle = b.c; bCtx.shadowBlur = 5; bCtx.shadowColor = "rgba(0,0,0,0.3)";
+            bCtx.fill(); bCtx.closePath();
+            bCtx.shadowBlur = 0;
+        });
+        requestAnimationFrame(animateBilliard);
+    }
+
+    bCanvas.onmousedown = bCanvas.ontouchstart = (e) => {
+        let r = bCanvas.getBoundingClientRect();
+        let clientX = e.clientX || e.touches[0].clientX;
+        let clientY = e.clientY || e.touches[0].clientY;
+        let x = clientX - r.left, y = clientY - r.top;
+        // Shoot cue ball
+        let dx = bBalls[0].x - x;
+        let dy = bBalls[0].y - y;
+        bBalls[0].vx = dx * 0.12;
+        bBalls[0].vy = dy * 0.12;
+    };
+
+    // --- 2. MEMORY MATCH ---
+    function initMemory() {
+        const icons = ['⚓','🚢','🐚','🐋','🦀','⭐','❤️','📍','⚓','🚢','🐚','🐋','🦀','⭐','❤️','📍'];
+        const grid = document.getElementById('memoryGrid'); grid.innerHTML = '';
+        icons.sort(()=>Math.random()-0.5).forEach(icon => {
+            let card = document.createElement('div'); card.className = 'cell'; card.dataset.v = icon;
+            card.onclick = () => { card.innerText = icon; card.style.background = 'white'; checkWinMemory(); };
+            grid.appendChild(card);
+        });
+    }
+    function checkWinMemory() {
+        let flipped = Array.from(document.querySelectorAll('.cell')).filter(c => c.innerText !== '');
+        if(flipped.length === 16) document.getElementById('memoryWin').style.display = 'block';
+    }
+
+    // --- 3. XOXO ---
+    let turn = 'X';
+    function initXOXO() {
+        const grid = document.getElementById('xoxoGrid'); grid.innerHTML = '';
+        for(let i=0; i<9; i++) {
+            let c = document.createElement('div'); c.className = 'cell';
+            c.onclick = () => { if(!c.innerText){ c.innerText = turn; turn = turn === 'X' ? 'O' : 'X'; } };
+            grid.appendChild(c);
+        }
+    }
+
+    // --- 4. MANCING ---
+    let fishX = 0, fScore = 0;
+    function initMancing() {
+        const c = document.getElementById('mancingCanvas'); const ctx = c.getContext('2d');
+        function draw() {
+            if (!document.getElementById('mancing').classList.contains('active')) return;
+            ctx.fillStyle = '#2096ff'; ctx.fillRect(0,0,300,150);
+            ctx.fillStyle = 'brown'; ctx.fillRect(145, 0, 10, 100); // Kail
+            ctx.fillStyle = 'yellow'; ctx.beginPath(); ctx.arc(fishX, 80, 10, 0, 7); ctx.fill();
+            fishX = (fishX + 3) % 300;
+            requestAnimationFrame(draw);
+        }
+        draw();
+    }
+    function catchFish() {
+        if(fishX > 130 && fishX < 170) { fScore++; document.getElementById('mancingScore').innerText = "Ikan Didapat: " + fScore; alert("Dapet! Hebat Captain Vester! 🐟"); }
+    }
+
+    // --- 5. BALAP LOGIC ---
+    let boatX = 110, bRacingScore = 0, obsY = 0, obsX = 50;
+    function initBalap() {
+        const c = document.getElementById('balapCanvas'); const ctx = c.getContext('2d');
+        c.onclick = (e) => { 
+            let rect = c.getBoundingClientRect();
+            let clickX = e.clientX - rect.left;
+            boatX = clickX < 125 ? Math.max(0, boatX-40) : Math.min(210, boatX+40); 
+        };
+        function draw() {
+            if (!document.getElementById('balap').classList.contains('active')) return;
+            ctx.fillStyle = '#2096ff'; ctx.fillRect(0,0,250,300);
+            ctx.fillStyle = 'white'; ctx.fillRect(boatX, 250, 40, 40); // Boat
+            ctx.fillStyle = 'grey'; ctx.fillRect(obsX, obsY, 30, 30); // Rock
+            obsY += 4; if(obsY > 300) { obsY = 0; obsX = Math.random()*200; bRacingScore++; document.getElementById('balapScore').innerText = "Score: " + bRacingScore; }
+            if(obsY > 250 && obsX < boatX + 40 && obsX + 30 > boatX) { alert("Yah, nabrak batu! Hati-hati ya sayang kerjanya."); bRacingScore = 0; obsY = 0; }
+            requestAnimationFrame(draw);
+        }
+        draw();
+    }
+
+    // --- BOTTLE SYSTEM ---
+    function saveBottle() {
+        let input = document.getElementById('msgInput');
+        if(!input.value) return;
+        let msgs = JSON.parse(localStorage.getItem('vester_msgs') || "[]");
+        msgs.unshift({ t: input.value, d: new Date().toLocaleTimeString() });
+        localStorage.setItem('vester_msgs', JSON.stringify(msgs));
+        input.value = ""; loadBottle();
+    }
+    function loadBottle() {
+        let msgs = JSON.parse(localStorage.getItem('vester_msgs') || "[]");
+        document.getElementById('msgHistory').innerHTML = msgs.map(m => `<div class="msg-item"><b>${m.d}</b>: ${m.t}</div>`).join('');
+    }
+
+    // Default open
+    openScreen('home');
+</script>
+</body>
+</html>
